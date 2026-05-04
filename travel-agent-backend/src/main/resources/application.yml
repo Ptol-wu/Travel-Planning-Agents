@@ -1,0 +1,106 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: travel-planning-agent
+
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:travel_agent}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf-8
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    default-property-inclusion: non_null
+
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: ${OPENAI_API_KEY}
+      base-url: ${OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      model-name: ${OPENAI_CHAT_MODEL:qwen-plus}
+      temperature: ${OPENAI_TEMPERATURE:0.7}
+      max-tokens: ${OPENAI_MAX_TOKENS:2000}
+      timeout: PT60S
+      max-retries: 3
+    embedding-model:
+      api-key: ${OPENAI_API_KEY}
+      base-url: ${OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      model-name: ${OPENAI_EMBEDDING_MODEL:text-embedding-v3}
+      timeout: PT30S
+
+dashvector:
+  enabled: ${DASHVECTOR_ENABLED:false}
+  api-key: ${DASHVECTOR_API_KEY}
+  endpoint: ${DASHVECTOR_ENDPOINT:dashvector.cn-hangzhou.aliyuncs.com}
+  collection-name: travel-destinations
+  dimension: 1024
+  metric-type: COSINE
+  connect-timeout: 5s
+  read-timeout: 30s
+  max-retries: 3
+
+rag:
+  chunk-size: 500
+  chunk-overlap: 50
+  max-results: 5
+  min-score: 0.5
+  knowledge-base-path: knowledge-base/
+
+searchapi:
+  api-key: ${SEARCHAPI_API_KEY}
+  engine: ${SEARCHAPI_ENGINE:baidu}
+  timeout: 30
+  gl: cn
+  hl: zh-cn
+
+travel-agent:
+  api:
+    key: ${TRAVEL_AGENT_API_KEY:}
+    header-name: X-API-Key
+  rate-limit:
+    enabled: true
+    max-requests: 10
+    window-seconds: 60
+  async:
+    core-pool-size: 5
+    max-pool-size: 20
+    queue-capacity: 50
+  prompts:
+    location: classpath:prompts/
+  replan:
+    max-attempts: 1
+  budget-threshold: 1.2
+  sse:
+    timeout: 300000
+
+logging:
+  level:
+    com.travel.agent: INFO
+    org.hibernate.SQL: WARN
+    root: WARN
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:86400000}
